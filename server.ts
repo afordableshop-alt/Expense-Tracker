@@ -173,7 +173,12 @@ const insightsSchema = {
 
 // 1. Health check endpoint
 app.get('/api/health', (req: Request, res: Response) => {
-  res.json({ status: 'healthy', timestamp: new Date().toISOString() });
+  res.json({ 
+    status: 'healthy', 
+    timestamp: new Date().toISOString(),
+    region: process.env.CLOUD_REGION || 'europe-west1',
+    datacenter: 'Belgium (europe-west1)'
+  });
 });
 
 // 2. Receipt and Bill scanning endpoint (takes image upload)

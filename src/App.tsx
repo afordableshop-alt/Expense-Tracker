@@ -13,6 +13,7 @@ import SavingsGoals, { DEFAULT_SAVINGS_GOALS } from './components/SavingsGoals';
 import DrawdownMenu from './components/DrawdownMenu';
 import ExportModal from './components/ExportModal';
 import Settings from './components/Settings';
+import AdminDashboard from './components/AdminDashboard';
 import Footer from './components/Footer';
 import { exportExpensesToCsv } from './utils/exportCsv';
 import { useCurrency } from './context/CurrencyContext';
@@ -85,7 +86,37 @@ export default function App() {
   const { selectedCurrency, currencies, changeCurrency, formatAmount } = useCurrency();
   const { selectedLanguage, languages, changeLanguage, t } = useLanguage();
   const [expenses, setExpenses] = useState<Expense[]>([]);
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'budgets' | 'recurring' | 'savings' | 'insights' | 'drawdown' | 'add' | 'list' | 'settings'>('dashboard');
+  const isInitialAdminPath = () => {
+    const path = window.location.pathname.toLowerCase();
+    const search = window.location.search.toLowerCase();
+    const hash = window.location.hash.toLowerCase();
+    return path === '/admin' || path.startsWith('/admin') || search.includes('admin') || hash.includes('admin');
+  };
+
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'budgets' | 'recurring' | 'savings' | 'insights' | 'drawdown' | 'add' | 'list' | 'settings' | 'admin'>(() => {
+    return isInitialAdminPath() ? 'admin' : 'dashboard';
+  });
+
+  // Listen to popstate / hashchange for URL-driven route updates
+  useEffect(() => {
+    const handleRouting = () => {
+      const path = window.location.pathname.toLowerCase();
+      const search = window.location.search.toLowerCase();
+      const hash = window.location.hash.toLowerCase();
+      if (path === '/admin' || path.startsWith('/admin') || search.includes('admin') || hash.includes('admin')) {
+        setActiveTab('admin');
+      } else if (activeTab === 'admin') {
+        setActiveTab('dashboard');
+      }
+    };
+
+    window.addEventListener('popstate', handleRouting);
+    window.addEventListener('hashchange', handleRouting);
+    return () => {
+      window.removeEventListener('popstate', handleRouting);
+      window.removeEventListener('hashchange', handleRouting);
+    };
+  }, [activeTab]);
   const [categoryBudgets, setCategoryBudgets] = useState<CategoryBudgets>(() => {
     const saved = localStorage.getItem('expenses_category_budgets');
     if (saved) {
@@ -367,7 +398,12 @@ export default function App() {
 
             {/* 4. Settings & Preferences */}
             <button
-              onClick={() => setActiveTab('settings')}
+              onClick={() => {
+                if (window.location.pathname === '/admin') {
+                  window.history.pushState({}, '', '/');
+                }
+                setActiveTab('settings');
+              }}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border font-semibold text-xs transition-all cursor-pointer shrink-0 whitespace-nowrap bg-blue-600 hover:bg-blue-700 text-white border-blue-600 shadow-xs ${
                 activeTab === 'settings' ? 'ring-2 ring-blue-400 ring-offset-1' : ''
               }`}
@@ -507,7 +543,12 @@ export default function App() {
 
               {/* 5. Drawdown Hub */}
               <button
-                onClick={() => setActiveTab('drawdown')}
+                onClick={() => {
+                  if (window.location.pathname === '/admin') {
+                    window.history.pushState({}, '', '/');
+                  }
+                  setActiveTab('drawdown');
+                }}
                 className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl font-semibold transition-all cursor-pointer border ${
                   activeTab === 'drawdown'
                     ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
@@ -715,6 +756,22 @@ export default function App() {
               onOpenExportModal={() => setIsExportModalOpen(true)}
               onImportExpenses={handleImportExpenses}
               showToast={showToast}
+            />
+          </div>
+        )}
+
+        {activeTab === 'admin' && (
+          <div>
+            <AdminDashboard
+              expenses={expenses}
+              categoryBudgets={categoryBudgets}
+              recurringBills={recurringBills}
+              savingsGoals={savingsGoals}
+              onDeleteExpense={handleDeleteExpense}
+              onResetData={handleResetData}
+              onImportExpenses={handleImportExpenses}
+              showToast={showToast}
+              onNavigateTab={(tab) => setActiveTab(tab)}
             />
           </div>
         )}

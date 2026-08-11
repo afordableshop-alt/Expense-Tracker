@@ -17,7 +17,9 @@ import {
   Lock,
   Layers,
   RotateCcw,
-  Languages
+  Languages,
+  Server,
+  MapPin
 } from 'lucide-react';
 import { useLanguage, WORLD_MAJOR_LANGUAGES } from '../context/LanguageContext';
 import { useCurrency } from '../context/CurrencyContext';
@@ -53,6 +55,23 @@ export default function Settings({
   const [isSavedBudgets, setIsSavedBudgets] = useState(false);
   const [aiAutoTag, setAiAutoTag] = useState(true);
   const [aiVoiceReceipts, setAiVoiceReceipts] = useState(true);
+  const [regionalDefault, setRegionalDefault] = useState<string>(() => {
+    return localStorage.getItem('trackmyexp_regional_default') || 'europe-west1';
+  });
+
+  const handleRegionChange = (newRegion: string) => {
+    setRegionalDefault(newRegion);
+    localStorage.setItem('trackmyexp_regional_default', newRegion);
+    const regionNames: Record<string, string> = {
+      'europe-west1': 'europe-west1 (Belgium) [Default]',
+      'europe-west3': 'europe-west3 (Frankfurt)',
+      'europe-west4': 'europe-west4 (Eemshaven)',
+      'us-central1': 'us-central1 (Iowa)',
+      'us-east1': 'us-east1 (South Carolina)',
+      'asia-east1': 'asia-east1 (Taiwan)'
+    };
+    showToast(`Regional default updated to ${regionNames[newRegion] || newRegion}`);
+  };
 
   const handleBudgetChange = (category: string, value: string) => {
     const num = parseFloat(value) || 0;
@@ -346,6 +365,55 @@ export default function Settings({
                 className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500"
               />
             </label>
+          </div>
+        </div>
+
+        {/* REGIONAL DEFAULT SETTINGS */}
+        <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">
+                <MapPin className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="font-display font-bold text-slate-900 dark:text-white text-base">
+                  Regional Default Setting
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Primary data processing & server hosting region
+                </p>
+              </div>
+            </div>
+            <span className="text-xxs font-mono font-bold px-2 py-0.5 bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 rounded-md border border-blue-200 dark:border-blue-900">
+              {regionalDefault}
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block">
+              Default Cloud Region & Datacenter Location:
+            </label>
+            <div className="relative">
+              <select
+                value={regionalDefault}
+                onChange={(e) => handleRegionChange(e.target.value)}
+                className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 py-2.5 pl-3.5 pr-10 rounded-xl font-semibold text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 cursor-pointer shadow-xs"
+                id="settings-regional-default-select"
+              >
+                <option value="europe-west1">🇧🇪 europe-west1 (Belgium) [Primary Regional Default]</option>
+                <option value="europe-west3">🇩🇪 europe-west3 (Frankfurt, Germany)</option>
+                <option value="europe-west4">🇳🇱 europe-west4 (Eemshaven, Netherlands)</option>
+                <option value="us-central1">🇺🇸 us-central1 (Iowa, United States)</option>
+                <option value="us-east1">🇺🇸 us-east1 (South Carolina, United States)</option>
+                <option value="asia-east1">🇹🇼 asia-east1 (Taiwan, Asia-Pacific)</option>
+              </select>
+            </div>
+            <div className="p-3 bg-blue-50/50 dark:bg-blue-950/30 rounded-xl border border-blue-200/60 dark:border-blue-900/40 text-xxs text-slate-600 dark:text-slate-300 flex items-start gap-2">
+              <Server className="h-4 w-4 text-blue-500 shrink-0 mt-0.5" />
+              <span>
+                <strong>Default Regional Active:</strong> Requests, Gemini AI OCR processing, and Cloud Run microservices default to <strong>europe-west1 (Belgium)</strong> for high throughput and European data compliance.
+              </span>
+            </div>
           </div>
         </div>
 

@@ -21,7 +21,7 @@ import { useCurrency } from '../context/CurrencyContext';
 import { useLanguage } from '../context/LanguageContext';
 
 interface FooterProps {
-  onNavigateTab: (tab: 'dashboard' | 'budgets' | 'recurring' | 'savings' | 'insights' | 'add' | 'list' | 'settings') => void;
+  onNavigateTab: (tab: 'dashboard' | 'budgets' | 'recurring' | 'savings' | 'insights' | 'add' | 'list' | 'settings' | 'admin') => void;
   onOpenExportModal: () => void;
   showToast: (msg: string) => void;
   expensesCount: number;
@@ -194,6 +194,15 @@ export default function Footer({ onNavigateTab, onOpenExportModal, showToast, ex
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
                   Settings
+                </button>
+              </li>
+              <li>
+                <button 
+                  onClick={() => onNavigateTab('admin')} 
+                  className="text-amber-400 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer py-1 font-semibold"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                  Admin Hub
                 </button>
               </li>
             </ul>
