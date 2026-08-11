@@ -1,0 +1,10 @@
+{
+  "name": "TrackMyExp",
+  "description": "trackmyexp.com - An intelligent, full-stack expense tracker that automatically scans receipts, parses bills, tracks recurring commitments, and projects disposable liquidity using Gemini AI.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
